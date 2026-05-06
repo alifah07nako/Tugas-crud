@@ -1,53 +1,100 @@
 <?php
 require_once 'config/koneksi.php';
 
-$query  = "SELECT * FROM tb_absensi ORDER BY id DESC";
+// Query ambil data
+$query = "SELECT * FROM tb_absensi ORDER BY id DESC";
 $result = $conn->query($query);
 
+// Cek error query
 if (!$result) {
-    die("Query error: " . $conn->error);
+  die("Query gagal: " . $conn->error);
 }
+
 ?>
 
-<table border="1" cellpadding="8" cellspacing="0">
-    <thead>
-        <tr>
-            <th>No</th>
-            <th>Nama Siswa</th>
-            <th>Kelas</th>
-            <th>Tanggal</th>
-            <th>Status</th>
-        </tr>
-    </thead>
+<!DOCTYPE html>
+<html>
 
-    <tbody>
-        <?php if ($result->num_rows > 0): ?>
-            <?php $no = 1; ?>
-            <?php while ($row = $result->fetch_assoc()): ?>
-                <tr>
-                    <td><?= $no++; ?></td>
-                    <td><?= htmlspecialchars($row['nama_siswa']); ?></td>
-                    <td><?= htmlspecialchars($row['kelas']); ?></td>
-                    <td><?= htmlspecialchars($row['tanggal']); ?></td>
-                    <td><?= htmlspecialchars($row['status']); ?></td>
-                </tr>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <tr>
-                <td colspan="5" align="center">Data tidak tersedia</td>
-            </tr>
-        <?php endif; ?>
-    </tbody>
+<head>
+  <title>Data Absensi</title>
   <style>
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f4f6f9;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
+    table {
+      border-collapse: collapse;
+      width: 100%;
     }
+
+    table,
+    th,
+    td {
+      border: 1px solid black;
+      padding: 8px;
+    }
+
+    th {
+      background-color: #eee;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+  <h2>Data Absensi Siswa</h2>
+  <a href="tambah.php">+ Tambah Data</a>
+  <table>
+    <tr>
+      <th>No</th>
+      <th>Nama Siswa</th>
+      <th>Status</th>
+      <th>Tanggal</th>
+      <th>Aksi</th>
+    </tr>
+
+    <?php
+    $no = 1;
+
+    // Loop data
+    while ($row = $result->fetch_assoc()) {
+    ?>
+      <tr>
+        <td><?= $no++; ?></td>
+        <td><?= htmlspecialchars($row['nama_siswa']); ?></td>
+        <td><?= htmlspecialchars($row['status']); ?></td>
+        <td><?= htmlspecialchars($row['tanggal']); ?></td>
+        <td>
+          <a href="edit.php?id=<?= $row['id']; ?>">Edit</a> |
+          <a href="hapus.php?id=<?= $row['id']; ?>"
+            onclick="return confirm('Yakin ingin menghapus data ini?')">
+            Hapus
+          </a>
+        </td>
+      </tr>
+    <?php
+    }
+    ?>
+
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 30px;
+}
+.container {
+    max-width: 800px;
+    margin: auto;
+}
+
+h2 {
+    margin-bottom: 5px;
+}
+
+.btn {
+    display: inline-block;
+    margin-bottom: 15px;
+    text-decoration: none;
+    color: blue;
+}
 
     table {
         border-collapse: separate;
@@ -81,4 +128,8 @@ if (!$result) {
         border: none;
     }
 </style>
-</table>
+  </table>
+
+</body>
+
+</html>
